@@ -32,6 +32,6 @@ Notre couverture des matières
 - [x] Programmation fonctionnelle : golang permet la programmation fonctionnelle mais pas de higher order function sans librairie
 - [x] Data centric : orga SI qui séparare l'équipe des données communes avec les équipe features, ~ modèle as Service pour utilisation interne)
 
-✗ Introduction aux traitements distribués
-✗ Apprentissage par renforcement appliqué au jeu
-✗ Blockchain et développement
+- [ ] Introduction aux traitements distribués
+- [ ] Apprentissage par renforcement appliqué au jeu
+- [ ] Blockchain et développement
