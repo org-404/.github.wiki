@@ -19,18 +19,18 @@ Ce sujet comporte de multiples dimensions : stratégie financière, réseau, dé
 
 Notre couverture des matières
 
-- ✓ Clean architecture (Core model <-- Business logic <-- presenter <-- devices)
-- ✓ DDD (Event storm, archi, orga du code)
-- ✓ Ergonomie et IHM logicielle (UX front, doc avec règles respectées)
-- ✓ Machine Learning (stats prévision de prix)
-- ✓ Management d'équipe (Intelligence collective utilisé)
-✓ Cryptographie et sécurité logicielle (RSA utilisé et justifié, pq pas une config avancé de tls v1.2)
-✓ Droit de l'informatique et de l'Internet (Doc compliance RGPD)
-✓ Green IT et Informatique Responsable (Doc compliance Green)
-✓ Programmation Parallèle : utilisation de goroutines et channel en go
-✓ Programmation multiplateforme avec flutter : app mobile
-✓ Programmation fonctionnelle : golang permet la programmation fonctionnelle mais pas de higher order function sans librairie
-✓ Data centric : orga SI qui séparare l'équipe des données communes avec les équipe features, ~ modèle as Service pour utilisation interne)
+- [ ] Clean architecture (Core model <-- Business logic <-- presenter <-- devices)
+- [x] DDD (Event storm, archi, orga du code)
+- [x] Ergonomie et IHM logicielle (UX front, doc avec règles respectées)
+- [x] Machine Learning (stats prévision de prix)
+- [x] Management d'équipe (Intelligence collective utilisé)
+- [x] Cryptographie et sécurité logicielle (RSA utilisé et justifié, pq pas une config avancé de tls v1.2)
+- [x] Droit de l'informatique et de l'Internet (Doc compliance RGPD)
+- [x] Green IT et Informatique Responsable (Doc compliance Green)
+- [x] Programmation Parallèle : utilisation de goroutines et channel en go
+- [x] Programmation multiplateforme avec flutter : app mobile
+- [x] Programmation fonctionnelle : golang permet la programmation fonctionnelle mais pas de higher order function sans librairie
+- [x] Data centric : orga SI qui séparare l'équipe des données communes avec les équipe features, ~ modèle as Service pour utilisation interne)
 
 ✗ Introduction aux traitements distribués
 ✗ Apprentissage par renforcement appliqué au jeu
