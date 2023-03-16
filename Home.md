@@ -35,3 +35,9 @@ Notre couverture des matières
 - [ ] Introduction aux traitements distribués
 - [ ] Apprentissage par renforcement appliqué au jeu
 - [ ] Blockchain et développement
+
+## Ressources associés
+
+- [**WBS**](https://app.milanote.com/1PC8361fLkfc1K?p=FMAtFnh29fX)
+- [**User Flow**](https://app.milanote.com/1PC8AW1zBWll0H?p=2WisTAP7uss)
+
