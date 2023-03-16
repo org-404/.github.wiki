@@ -19,11 +19,11 @@ Ce sujet comporte de multiples dimensions : stratégie financière, réseau, dé
 
 Notre couverture des matières
 
-> ✓ Clean architecture (Core model <-- Business logic <-- presenter <-- devices)
-> ✓ DDD (Event storm, archi, orga du code)
-> ✓ Ergonomie et IHM logicielle (UX front, doc avec règles respectées)
-> ✓ Machine Learning (stats prévision de prix)
-> ✓ Management d'équipe (Intelligence collective utilisé)
+- ✓ Clean architecture (Core model <-- Business logic <-- presenter <-- devices)
+- ✓ DDD (Event storm, archi, orga du code)
+- ✓ Ergonomie et IHM logicielle (UX front, doc avec règles respectées)
+- ✓ Machine Learning (stats prévision de prix)
+- ✓ Management d'équipe (Intelligence collective utilisé)
 ✓ Cryptographie et sécurité logicielle (RSA utilisé et justifié, pq pas une config avancé de tls v1.2)
 ✓ Droit de l'informatique et de l'Internet (Doc compliance RGPD)
 ✓ Green IT et Informatique Responsable (Doc compliance Green)
