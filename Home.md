@@ -6,3 +6,11 @@ C'est un logiciel qui intègre une donnée sur un produit (via une API d'ERP, de
 C'est la version automatisée des études de marchée et de produits nécessaires à toutes sociétés pour proposer une base tarifaire sur leurs produits & services.
 
 Ce sujet comporte de multiples dimensions : stratégie financière, réseau, développement, machine learning, etc.
+
+## Notre application à l'immobilier
+
+- Scrapper les sites immobilier (seloger, leboncoin, paruVendu)
+- Statistiques sur les logements d'une zone géographique
+- Conseil pour propriétaire souhaitant mettre un bien en location
+- Prix conseillé
+- Informations sur les appartements similaires dans la zone
