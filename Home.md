@@ -7,7 +7,7 @@ C'est la version automatisée des études de marchée et de produits nécessaire
 
 Ce sujet comporte de multiples dimensions : stratégie financière, réseau, développement, machine learning, etc.
 
-## Notre application à l'immobilier
+## Notre utilisation pour l'immobilier
 
 - Scrapper les sites immobilier (seloger, leboncoin, paruVendu)
 - Statistiques sur les logements d'une zone géographique
