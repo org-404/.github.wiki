@@ -19,7 +19,7 @@ Ce sujet comporte de multiples dimensions : stratégie financière, réseau, dé
 
 Notre couverture des matières
 
-- [x] Clean architecture (Core model <-- Business logic <-- presenter <-- devices), En utilisant getx sur flutter on la valide facilement.
+- [x] Clean architecture (Core model <-- Business logic <-- presenter <-- devices), En utilisant getx sur flutter on la valide facilement (dhiwise).
 - [x] DDD (Event storm, archi, orga du code)
 - [x] Ergonomie et IHM logicielle (UX front, doc avec règles respectées)
 - [x] Machine Learning (stats prévision de prix)
