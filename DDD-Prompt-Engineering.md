@@ -282,6 +282,11 @@ Comme vu précédemment nous suivons l'interface définie d'un repository dédi�
 
 Voici par exemple un fichier de repository `internal/asset-manager/adapters/geozone_pgsql_repository.go` permettant d’implémenter le repository de la *geozone* définit dans `internal/asset-manager/domain/geozone/repository.go`. Ainsi on peut lire et écrire les données correspondantes à ce model dans la base de donnée Postgres en fonction de nos règles métiers.  
 
+ Voici les explications de l'exemple qui va suivre : 
+
+La méthode `BrowseGeoZone` permet de chercher une zone géographique en base avec comme critère son nom.
+Cette méthodes retourne des sous zones géographiques contenue dans celle ci.  
+La méthode AddChildToGeoZone permet d’ajouter des sous zones géographiques à une zone.
 
 ```go
 package adapters
@@ -357,13 +362,6 @@ func (m PgSqlGeoZoneRepository) AddChildToGeoZone(
     return err
 }
 ```
-
- Voici les explications de cet exemple : 
-
-La méthode `BrowseGeoZone` permet de chercher une zone géographique en base avec comme critère son nom.
-Cette méthodes retourne des sous zones géographiques contenue dans celle ci.  
-La méthode AddChildToGeoZone permet d’ajouter des sous zones géographiques à une zone.
-
 
 ***
 
