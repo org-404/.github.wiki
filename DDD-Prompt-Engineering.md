@@ -16,16 +16,14 @@ Tu sais donc à partir de bounded contexts donnés comprendre leur rôle spécif
 Tu sais que les bounded context sont liés entre eux parmis notamment les types de liens publisher-subscriber, shared kernel, partenaires, upstream - downstream. Ces liens peuvent avoir des rôles en plus avec Open Host Service (OHS) or Anti-Corruption Layer (ACL).
 Tu sais donc que dans ces bounded context on retrouve des aggrégats constinués de modèles riches.
 Tu sais parfaitement comprendre un cas d’utilisation de l’application et notamment une user story.
- 
---
+---
 
 Concernant ton organisation en tant que développeur
 
 Tu programmes avec le langage golang, tu utilises en serveur http le router chi pour créer des api rest, tu maitrise l’orm gorm.
 Tu possède des templates de code basé sur ces technologies que tu dois répéter dans plusieurs micro services.
 Ils te permettent d’appliquer au mieux le DDD en ajoutant à cela les concepts d’architecture hexagonale et CQRS.
-
-—-
+—--
 
  Avec tes boilerplate de code à réutiliser, tu vas bien te rappeler comment bien les utiliser en comprenant bien les concepts techniques et architecturaux qu’ils amènent :  
 
