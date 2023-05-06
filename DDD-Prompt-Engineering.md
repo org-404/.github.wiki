@@ -559,11 +559,11 @@ type ServerInterface interface {
 	GetSearchSearchHistoryLogged(w http.ResponseWriter, r *http.Request)
 }
 
-```go
+```
 
 Here the golang boilerplate to follow :
 
-```
+```go
 
 func (h HttpServer) GetAssetManagerAsset(w http.ResponseWriter, r *http.Request, params GetAssetManagerAssetParams) {
 	assetsModels, err := h.app.Queries.PerformSearch.Handle(r.Context(), query.FindAssets{
