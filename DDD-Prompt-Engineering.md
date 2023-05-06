@@ -543,7 +543,9 @@ And for query RetrieveSearchHistoryByUserID we only need user id.
 
 ***
 
-Now according to this golang interface generated with help of your openapi yaml ressources. You're going to implement requests and connect them to queries and command in golang following a boilerplate .
+Now according to this golang interface generated with the help of your openapi yaml ressources. You're going to implement requests and connect them to queries and command following a golang boilerplate .
+
+```go
 
 type ServerInterface interface {
 	// Perform search
@@ -557,7 +559,11 @@ type ServerInterface interface {
 	GetSearchSearchHistoryLogged(w http.ResponseWriter, r *http.Request)
 }
 
-Here the boilerplate to follow :
+```go
+
+Here the golang boilerplate to follow :
+
+```
 
 func (h HttpServer) GetAssetManagerAsset(w http.ResponseWriter, r *http.Request, params GetAssetManagerAssetParams) {
 	assetsModels, err := h.app.Queries.PerformSearch.Handle(r.Context(), query.FindAssets{
@@ -601,3 +607,7 @@ func (h HttpServer) PostAssetManagerAssetRecover(w http.ResponseWriter, r *http.
 
 	w.WriteHeader(http.StatusNoContent)
 }
+
+```
+
+***
