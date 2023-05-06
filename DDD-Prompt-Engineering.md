@@ -72,6 +72,82 @@ func (h GeoZone) String() string {
 
 ***
 
+According to this factory design pattern dedicated to an asset rich model :
+
+```go
+
+type FactoryConfig struct {
+	RoundNbDecimals int
+	MeterPrecision  int
+	UpperCaseGes    bool
+}
+
+// Could be useful later
+// enum code
+//
+// Using struct instead of `type GeoZone string` for enums allows us to ensure,
+// that we have full control of what values are possible.
+// With `type GeoZone string` you are able to create `GeoZone("i_can_put_anything_here")`
+
+type Factory struct {
+	// it's better to keep FactoryConfig as a private attribute,
+	// thanks to that we are always sure that our configuration is not changed in the not allowed way
+	fc FactoryConfig
+}
+
+func (f FactoryConfig) Validate() error {
+	var err error
+
+	return err
+}
+
+func NewFactory(fc FactoryConfig) (Factory, error) {
+	if err := fc.Validate(); err != nil {
+		return Factory{}, errors.Wrap(err, "invalid config passed to factory")
+	}
+
+	return Factory{fc: fc}, nil
+}
+
+func MustNewFactory(fc FactoryConfig) Factory {
+	f, err := NewFactory(fc)
+	if err != nil {
+		panic(err)
+	}
+
+	return f
+}
+
+func (f Factory) Config() FactoryConfig {
+	return f.fc
+}
+
+func (f Factory) IsZero() bool {
+	return f == Factory{}
+}
+
+func (f Factory) NewAsset(asset *Asset) (*Asset, error) {
+	return &Asset{}, errors.Errorf("unknown '%s' asset", asset.GeoZone)
+}
+
+```
+
+Can you analyse this boilerplate code and do the same for this go struct : 
+
+```go
+
+type Search struct {
+	ID        int             `json:"id" gorm:"primaryKey"`
+	UserId    string          `json:"user_id"`
+	Assets    []asset.AssetId `json:"assets"`
+	Filters   []string        `json:"filters"`
+	CreatedAt time.Time       `json:"created_at"`
+	UpdatedAt time.Time       `json:"updated_at"`
+}
+```
+
+***
+
 
 Voici un exemple de fichier d’interface de repository situé dans le fichier : internal/asset-manager/domain/geozone/repository.go. 
 Ce repository servira dans l’architecture hexagonale lorsque nous l’implémenterons par exemple pour la base de données PostgresSQL avec gorm. 
@@ -93,7 +169,6 @@ type Repository interface {
     BrowseGeoZone(ctx context.Context, zoneName string) ([]*GeoZone, error)
 }
 ```
-
 
 ***
 
