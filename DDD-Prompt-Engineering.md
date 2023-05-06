@@ -271,20 +271,17 @@ func (h assetGeoZoneHandler) Handle(ctx context.Context, query GeoZone) (bool, e
 
     return true, nil
 }
-
-
- 
-
+```
 
 ***
-
 
 Nos bounded context suivent aussi tous le concept d'architecture hexagonale. 
 Nous avons donc des adapters correspondants à des repositories qui permettent de faire des opérations sur les modèles des aggrégats.
 
 Comme vu précédemment nous suivons l'interface définie d'un repository dédié à un model. Celui-ci va donc contenir la logique métier pour lire ou écrire dans la base de données Postgres en fonction de nos règles.
 
-Voici par exemple un fichier de repository `internal/asset-manager/adapters/geozone_pgsql_repository.go` permettant d’implémenter le repository de la **geozone** définit dans `internal/asset-manager/domain/geozone/repository.go`. Ainsi on peut lire et écrire les données correspondantes à ce model dans la base de donnée Postgres en fonction de nos règles métiers.  
+Voici par exemple un fichier de repository `internal/asset-manager/adapters/geozone_pgsql_repository.go` permettant d’implémenter le repository de la *geozone* définit dans `internal/asset-manager/domain/geozone/repository.go`. Ainsi on peut lire et écrire les données correspondantes à ce model dans la base de donnée Postgres en fonction de nos règles métiers.  
+
 
 ```go
 package adapters
