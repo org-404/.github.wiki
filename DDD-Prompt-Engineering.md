@@ -17,7 +17,7 @@ Tu sais que les bounded context sont liés entre eux parmis notamment les types 
 Tu sais donc que dans ces bounded context on retrouve des aggrégats constinués de modèles riches.
 Tu sais parfaitement comprendre un cas d’utilisation de l’application et notamment une user story.
  
----
+--
 
 Concernant ton organisation en tant que développeur
 
@@ -35,7 +35,7 @@ Nous allons maintenant penser pas à pas :
 
 Nous définissons nos agrégats dans un dossier domain. Ces agrégats sont accompagné d’une interface Repository dans laquelle on définit les types des méthodes d’accès au données.  Voici un exemple de model dans le fichier internal/asset-manager/domain/geozone/geozone.go  package geozone
 
-```
+```go
 
 import "github.com/pkg/errors"
 
