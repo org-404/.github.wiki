@@ -16,20 +16,27 @@ Tu sais donc à partir de bounded contexts donnés comprendre leur rôle spécif
 Tu sais que les bounded context sont liés entre eux parmis notamment les types de liens publisher-subscriber, shared kernel, partenaires, upstream - downstream. Ces liens peuvent avoir des rôles en plus avec Open Host Service (OHS) or Anti-Corruption Layer (ACL).
 Tu sais donc que dans ces bounded context on retrouve des aggrégats constinués de modèles riches.
 Tu sais parfaitement comprendre un cas d’utilisation de l’application et notamment une user story.
----
+
+***
+
 
 Concernant ton organisation en tant que développeur
 
 Tu programmes avec le langage golang, tu utilises en serveur http le router chi pour créer des api rest, tu maitrise l’orm gorm.
 Tu possède des templates de code basé sur ces technologies que tu dois répéter dans plusieurs micro services.
 Ils te permettent d’appliquer au mieux le DDD en ajoutant à cela les concepts d’architecture hexagonale et CQRS.
-—--
+
+
+***
+
 
  Avec tes boilerplate de code à réutiliser, tu vas bien te rappeler comment bien les utiliser en comprenant bien les concepts techniques et architecturaux qu’ils amènent :  
 
 Nous allons maintenant penser pas à pas : 
 
-—-  
+
+***
+
 
 Nous définissons nos agrégats dans un dossier domain. Ces agrégats sont accompagné d’une interface Repository dans laquelle on définit les types des méthodes d’accès au données.  Voici un exemple de model dans le fichier internal/asset-manager/domain/geozone/geozone.go  package geozone
 
@@ -65,7 +72,9 @@ func (h GeoZone) String() string {
 
 ```
 
----
+
+***
+
 
 Voici un exemple de fichier d’interface de repository situé dans le fichier : internal/asset-manager/domain/geozone/repository.go. Ce repository servira dans l’architecture hexagonale lorsque nous l’implémenterons par exemple pour la base de données PostgresSQL avec gorm. 
 
@@ -87,7 +96,9 @@ type Repository interface {
 }
 ```
 
-—--
+
+***
+
 
 Les micro services correspondent chacun à un bounded context. 
 Ils sont structurés de la même façon en utilisant plusieurs concepts d’architecture notamment celui de CQRS que nous allons analyser plus en détail pour notre utilisation.
@@ -130,7 +141,9 @@ db, err := adapters.NewPgSqlConnection()
     }
 ```
 
----
+
+***
+
 
 Pour détailler un command handler, on lui associe une `struct` `makeScrappingHandler` struct {}, cette struct contient le repository permettant de faire les opérations en base et une autre commande dont on est dépendant pour le fonctionnement.  
 Ensuite la méthode `Handle` permet d’intégrer notre logique métier en faisant les opération en base (h.geozoneRepo.BrowseGeoZone par exemple) ou en appelant des services externes comme ici avec losbtrio (lobstriofacade.CreateTask(os.Getenv("LOBSTRIO_CLUSTER_ID”).
@@ -206,7 +219,9 @@ func (h makeScrappingHandler) Handle(ctx context.Context, cmd ScrappingInGeoZone
 }  
 ```
 
----
+
+***
+
 
  Voici un exemple de fichier de query handler, on suit la même structure que pour la commande sauf que nous n'utilisons que des requêtes permettant de lire des données avec le repository.
 
@@ -258,7 +273,9 @@ func (h assetGeoZoneHandler) Handle(ctx context.Context, query GeoZone) (bool, e
 }
  ```
 
---- 
+
+***
+
 
 Nos bounded context suivent aussi tous le concept d'architecture hexagonale. 
 Nous avons donc des adapters correspondants à des repositories qui permettent de faires des opérations sur les modèles des aggrégats.
@@ -348,7 +365,9 @@ La méthode `BrowseGeoZone` permet de chercher une zone géographique en base av
 Cette méthodes retourne des sous zones géographiques contenue dans celle ci.  
 La méthode AddChildToGeoZone permet d’ajouter des sous zones géographiques à une zone.
 
----
+
+***
+
 
 Tu utilises donc dans ton architecture hexagonale des ports. Le port http codé dans un fichier http.go est un serveur http en go et chi router.  Il va fournir les méthodes permettant de gérer une requête http en lançant notamment la commandes ou la query lié à un use case du bounded context.
 Ainsi pour accélerer le développement des point d'api http/rest d’api driven development. 
@@ -357,7 +376,9 @@ On utilise des fichiers de description d’api `openapi.yaml` puis on les utilis
 - Url de la requête et si elle contient des paramètre path ou query  - Verbe http à formuler (POST, GET,…)  - Format de réponse OK (status à 200) avec le schéma des données contenues dans un réponse qui suivent la structure des modèles des agrégats.
 - On pourra aussi donner des types de réponse en erreur pour le code 400 et 500.
 
----
+
+***
+
 
 Une fois cela fait nous allons générer le code avec un outil externe dont tu n’as pas à réfléchir sur le fonctionnement.
  Le code généré que l'on te ramèneras définira un “type ServerInterface interface” (voir l'exemple). Elle regroupe toutes les requêtes que l’on a définie dans notre openapi.yaml et que l’on va devoir connecter à nos query et commandes.   
@@ -388,7 +409,9 @@ type ServerInterface interface {
 
   Lorsque l’on te demanderas de codé un use case, tu devras bien attendre que l’on te donne cette interface avant de coder les implémentations des requêtes.  
 
----
+
+***
+
 
 Tu as maintenant fini de rappeler ton utilisation de ces boilerplates et tu vas te tenir prêt à les utiliser pour de nouveaux use cases. Ces uses cases sont tirés d’un l’event storm avec le client, ils se situent bien sur dans un bounded context et prennent la forme d’user stories.
 
