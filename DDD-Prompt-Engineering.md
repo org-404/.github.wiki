@@ -271,6 +271,7 @@ func (h assetGeoZoneHandler) Handle(ctx context.Context, query GeoZone) (bool, e
 
     return true, nil
 }
+
  ```
 
 
@@ -278,7 +279,7 @@ func (h assetGeoZoneHandler) Handle(ctx context.Context, query GeoZone) (bool, e
 
 
 Nos bounded context suivent aussi tous le concept d'architecture hexagonale. 
-Nous avons donc des adapters correspondants à des repositories qui permettent de faires des opérations sur les modèles des aggrégats.
+Nous avons donc des adapters correspondants à des repositories qui permettent de faire des opérations sur les modèles des aggrégats.
 
 Comme vu précédemment nous suivons l'interface définie d'un repository dédié à un model. Celui-ci va donc contenir la logique métier pour lire ou écrire dans la base de données Postgres en fonction de nos règles.
 
