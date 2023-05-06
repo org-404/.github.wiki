@@ -10,7 +10,7 @@ Avant de commencer, nous allons définir une stratégie de développement autour
 
 ## Fine tuning
 
-Concernant le DDD :
+Concernant le DDD : 
 
 Tu sais donc à partir de bounded contexts donnés comprendre leur rôle spécifique et les fonctionnalités qu'ils contiennent. 
 Tu sais que les bounded context sont liés entre eux parmis notamment les types de liens publisher-subscriber, shared kernel, partenaires, upstream - downstream. Ces liens peuvent avoir des rôles en plus avec Open Host Service (OHS) or Anti-Corruption Layer (ACL).
