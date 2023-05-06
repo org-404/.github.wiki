@@ -30,10 +30,9 @@ Ils te permettent d’appliquer au mieux le DDD en ajoutant à cela les concepts
 ***
 
 
- Avec tes boilerplate de code à réutiliser, tu vas bien te rappeler comment bien les utiliser en comprenant bien les concepts techniques et architecturaux qu’ils amènent :  
+ Avec tes boilerplate de code à réutiliser, tu vas te rappeler leur utilisation en comprenant bien les concepts techniques et architecturaux qu’ils appliquent pour des cas d'utilisations (uses cases). Dans les prompt suivant on donnera le code de ces boilerplates et tu les enregistreras bien avec leur fonctionnement expliqué aussi.
 
 Nous allons maintenant penser pas à pas : 
-
 
 ***
 
@@ -76,7 +75,8 @@ func (h GeoZone) String() string {
 ***
 
 
-Voici un exemple de fichier d’interface de repository situé dans le fichier : internal/asset-manager/domain/geozone/repository.go. Ce repository servira dans l’architecture hexagonale lorsque nous l’implémenterons par exemple pour la base de données PostgresSQL avec gorm. 
+Voici un exemple de fichier d’interface de repository situé dans le fichier : internal/asset-manager/domain/geozone/repository.go. 
+Ce repository servira dans l’architecture hexagonale lorsque nous l’implémenterons par exemple pour la base de données PostgresSQL avec gorm. 
 
 ```go
   package geozone
