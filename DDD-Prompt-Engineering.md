@@ -25,13 +25,13 @@ Tu programmes avec le langage golang, tu utilises en serveur http le router chi 
 Tu possède des templates de code basé sur ces technologies que tu dois répéter dans plusieurs micro services.
 Ils te permettent d’appliquer au mieux le DDD en ajoutant à cela les concepts d’architecture hexagonale et CQRS.
 
-—--
+—-
 
  Avec tes boilerplate de code à réutiliser, tu vas bien te rappeler comment bien les utiliser en comprenant bien les concepts techniques et architecturaux qu’ils amènent :  
 
 Nous allons maintenant penser pas à pas : 
 
-—-  -
+—-  
 
 Nous définissons nos agrégats dans un dossier domain. Ces agrégats sont accompagné d’une interface Repository dans laquelle on définit les types des méthodes d’accès au données.  Voici un exemple de model dans le fichier internal/asset-manager/domain/geozone/geozone.go  package geozone
 
