@@ -437,3 +437,101 @@ type ServerInterface interface {
 
 Tu as maintenant fini de rappeler ton utilisation de ces boilerplates et tu vas te tenir prêt à les utiliser pour de nouveaux use cases. Ces uses cases sont tirés d’un l’event storm avec le client, ils se situent bien sur dans un bounded context et prennent la forme d’user stories.
 
+# Utilisations du modèle
+
+*Use case avec plusieurs user stories pour un bounded context :* 
+
+Voici une des user stories du contexte de la recherche de biens immobiliers.
+
+On rappel que ce contexte gère la recherche de biens immobiliers par l'utilisateur en utilisant les différents filtres sur les attributs courants des biens immobiliers (zone géographique, prix maximum, prix minimum, type de bien) (aggrégat nommé asset) et la zone géographique (aggrégat nomé geo zone).
+
+Une fois une recherche faites l'utilisateur souhaite en conserver une traces dans une historique. (aggrégat nommé search history)
+
+Voici les user stories : 
+
+En tant qu'utilisateur de l'application recherche de biens immobiliers
+Je souhaite pouvoir chercher des biens en filtrant sur la zone géographique pouvant être une ville, une région ou un département
+Je souhaite pouvoir filtrer sur un prix maximum ou minimum
+Je souhaite pouvoir filtrer sur le mombre maximum ou minimum de pièces
+Je souhaite pouvoir filtrer sur la surface minimum et maximum
+Afin d'obtenir les résultats de recherches sous forme de liste de biens immobiliers
+
+En tant qu'utilisateur de l'application recherche de biens immobiliers
+Je souhaite retrouver une recherche antèrieure dans une historique
+Afin d'en consulter le détail
+
+Génération des modèles riches des aggrégats : 
+
+Je souhaite avoir le code des aggrégats en golang en suivant les boilerplate définies précédemment. Pour rappel voici le boilerplate à suivre pour chacun des aggrégats : 
+
+import "github.com/pkg/errors"
+
+type GeoZone struct {
+    Id     int       `json:"id" gorm:"primaryKey"`
+    Name   string    `json:"name"`
+    Childs []*GeoZone `json:"childs" gorm:"foreignKey:Id;references:Id"`
+}
+
+// Could be added to a factory
+func NewGeoZone(geozoneStr string) (GeoZone, error) {
+    // TODO Calculate type of geozone by counting his number of parents
+    return GeoZone{}, errors.Errorf("unknown '%s' geozone", geozoneStr)
+}
+
+// Every type in Go have zero value. In that case it's `GeoZone{}`.
+// It's always a good idea to check if provided value is not zero!
+func (h GeoZone) HasChild() bool {
+    return len(h.Childs) > 0
+}
+
+func (h GeoZone) IsZero() bool {
+    return h.Name != ""
+}
+
+func (h GeoZone) String() string {
+    return h.Name
+}
+
+Génération du openapi.yaml : 
+
+So now we need to implement the http server logic. You're going to analyse application.go and code queries and commands in the openapi, yaml format.
+
+```go 
+app.Application{
+		Commands: app.Commands{
+			MakeSearchHistory: makeSearchHistoryHandler,
+		},
+		Queries: app.Queries{
+			PerformSearch:         performSearchHandler,
+			RetrieveSearchHistoryByUserID: retrieveSearchHistoryHandler,
+		},
+	}
+```
+
+Note that the query parameters for PerformSearch are that struct 👍🏼 
+
+```go
+
+type PerformSearch struct {
+	SearchFilter asset_manager.SearchAssetsParams
+	UserID       string
+}
+```
+
+MakeSearchHistory which should be a post request take this go struct as parameter :
+
+```go
+
+type Search struct {
+	ID        int             `json:"id" gorm:"primaryKey"`
+	UserId    string          `json:"user_id"`
+	Assets    []asset.AssetId `json:"assets"`
+	Filters   []string        `json:"filters"`
+	CreatedAt time.Time       `json:"created_at"`
+	UpdatedAt time.Time       `json:"updated_at"`
+}
+
+```
+
+And for query RetrieveSearchHistoryByUserID we only need user id.
+
