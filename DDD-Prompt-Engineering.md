@@ -464,6 +464,7 @@ Génération des modèles riches des aggrégats :
 
 Je souhaite avoir le code des aggrégats en golang en suivant les boilerplate définies précédemment. Pour rappel voici le boilerplate à suivre pour chacun des aggrégats : 
 
+```go
 import "github.com/pkg/errors"
 
 type GeoZone struct {
@@ -491,6 +492,7 @@ func (h GeoZone) IsZero() bool {
 func (h GeoZone) String() string {
     return h.Name
 }
+```
 
 Génération du openapi.yaml : 
 
