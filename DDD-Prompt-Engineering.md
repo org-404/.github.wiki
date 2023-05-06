@@ -541,3 +541,63 @@ type Search struct {
 
 And for query RetrieveSearchHistoryByUserID we only need user id.
 
+***
+
+Now according to this golang interface generated with help of your openapi yaml ressources. You're going to implement requests and connect them to queries and command in golang following a boilerplate .
+
+type ServerInterface interface {
+	// Perform search
+	// (POST /search/perform_search)
+	PostSearchPerformSearch(w http.ResponseWriter, r *http.Request)
+	// Create a search history
+	// (POST /search/search_history)
+	PostSearchSearchHistory(w http.ResponseWriter, r *http.Request)
+	// Retrieve search history by user ID
+	// (GET /search/search_history_logged)
+	GetSearchSearchHistoryLogged(w http.ResponseWriter, r *http.Request)
+}
+
+Here the boilerplate to follow :
+
+func (h HttpServer) GetAssetManagerAsset(w http.ResponseWriter, r *http.Request, params GetAssetManagerAssetParams) {
+	assetsModels, err := h.app.Queries.PerformSearch.Handle(r.Context(), query.FindAssets{
+		Country: *params.Country,
+	})
+
+	if err != nil {
+		httperr.RespondWithSlugError(err, w, r)
+		return
+	}
+
+	// dates := dateModelsToResponse(assets)
+	render.Respond(w, r, assetsModels)
+}
+
+func (h HttpServer) PostAssetManagerAssetRecover(w http.ResponseWriter, r *http.Request) {
+	user, err := auth.UserFromCtx(r.Context())
+	if err != nil {
+		httperr.RespondWithSlugError(err, w, r)
+		return
+	}
+
+	if user.Role != "user" {
+		httperr.Unauthorised("invalid-role", nil, w, r)
+		return
+	}
+
+	hourUpdate := &PostAssetManagerAssetRecoverJSONBody{}
+	if err := render.Decode(r, hourUpdate); err != nil {
+		httperr.RespondWithSlugError(err, w, r)
+		return
+	}
+
+	// err = h.app.Commands.M.Handle(r.Context(), command.MakeAssetsAvailable{Assets: []asset})
+
+	err = errors.New("not implemented")
+	if err != nil {
+		httperr.RespondWithSlugError(err, w, r)
+		return
+	}
+
+	w.WriteHeader(http.StatusNoContent)
+}
