@@ -514,7 +514,7 @@ app.Application{
 	}
 ```
 
-Note that the query parameters for PerformSearch are that struct 👍🏼 
+Note that the event parameters for PerformSearch are that struct :
 
 ```go
 
