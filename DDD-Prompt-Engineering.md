@@ -291,64 +291,61 @@ func (h makeScrappingHandler) Handle(ctx context.Context, cmd ScrappingInGeoZone
 ***
 
 
- Voici un exemple de fichier de query handler, on suit la même structure que pour la commande sauf que nous n'utilisons que des requêtes permettant de lire des données avec le repository.
+ Voici un exemple de fichier de query handler, nous n'utilisons ici que des requêtes permettant de lire des données avec le repository en fonction des paramètres de la requète.
 
 
 ```go
 package query
 
 import (
-    "context"
+	"context"
 
-    "github.com/esgi-immo-scanner/ddd-microservices/internal/asset-manager/domain/geozone"
-    "github.com/esgi-immo-scanner/ddd-microservices/internal/common/decorator"
-    "github.com/sirupsen/logrus"
+	"github.com/esgi-immo-scanner/ddd-microservices/internal/asset-manager/domain/asset"
+	"github.com/esgi-immo-scanner/ddd-microservices/internal/common/decorator"
+	"github.com/sirupsen/logrus"
 )
 
-type GeoZone struct {
-    Name string
+type SearchAssets struct {
+	SearchFilter SearchFilter
 }
 
-type BrowseGeoZoneHandler decorator.QueryHandler[GeoZone, bool]
+type SearchAssetHandler decorator.QueryHandler[SearchAssets, []*asset.Asset]
 
-type assetGeoZoneHandler struct {
-    geozoneRepo geozone.Repository
+type AssetsSearchModel interface {
+	Search(ctx context.Context, filter SearchFilter) ([]*asset.Asset, error)
 }
 
-func NewBrowseGeoZoneHandler(
-    assetRepo geozone.Repository,
-    logger *logrus.Entry,
-    metricsClient decorator.MetricsClient,
-) BrowseGeoZoneHandler {
-    if assetRepo == nil {
-        panic("nil assetRepo")
-    }
-
-    return decorator.ApplyQueryDecorators[GeoZone, bool](
-        assetGeoZoneHandler{geozoneRepo: assetRepo},
-        logger,
-        metricsClient,
-    )
+type searchAssetsHandler struct {
+	readModel AssetsSearchModel
 }
 
-func (h assetGeoZoneHandler) Handle(ctx context.Context, query GeoZone) (bool, error) {
-    _, err := h.geozoneRepo.BrowseGeoZone(ctx, query.Name)
-    if err != nil {
-        return false, err
-    }
-
-    return true, nil
+func NewSearchAssetsHandler(
+	readModel AssetsSearchModel,
+	logger *logrus.Entry,
+	metricsClient decorator.MetricsClient,
+) SearchAssetHandler {
+	return decorator.ApplyQueryDecorators[SearchAssets, []*asset.Asset](
+		searchAssetsHandler{readModel: readModel},
+		logger,
+		metricsClient,
+	)
 }
+
+func (h searchAssetsHandler) Handle(ctx context.Context, query SearchAssets) ([]*asset.Asset, error) {
+	return h.readModel.Search(ctx, query.SearchFilter)
+}
+
+
 ```
 
 ***
 
 Nos bounded context suivent aussi tous le concept d'architecture hexagonale. 
-Nous avons donc des adapters correspondants à des repositories qui permettent de faire des opérations sur les modèles des aggrégats.
+Nous avons donc des adapters correspondants à des repositories utilisant une technologie spécifique.
 
 Comme vu précédemment nous suivons l'interface définie d'un repository dédié à un model. Celui-ci va donc contenir la logique métier pour lire ou écrire dans la base de données Postgres en fonction de nos règles.
 
-Voici par exemple un fichier de repository `internal/asset-manager/adapters/geozone_pgsql_repository.go` permettant d’implémenter le repository de la *geozone* définit dans `internal/asset-manager/domain/geozone/repository.go`. Ainsi on peut lire et écrire les données correspondantes à ce model dans la base de donnée Postgres en fonction de nos règles métiers.  
+Voici par exemple un fichier de repository `internal/asset-manager/adapters/geozone_pgsql_repository.go` permettant d’implémenter le repository de la *geozone* définit dans `internal/asset-manager/domain/geozone/repository.go`.
 
  Voici les explications de l'exemple qui va suivre : 
 
@@ -441,7 +438,7 @@ On utilise des fichiers de description d’api `openapi.yaml` puis on les utilis
 - Url de la requête et si elle contient des paramètre path ou query  - Verbe http à formuler (POST, GET,…)  - Format de réponse OK (status à 200) avec le schéma des données contenues dans un réponse qui suivent la structure des modèles des agrégats.
 - On pourra aussi donner des types de réponse en erreur pour le code 400 et 500.
 
-Voici un exemple de requête que tu pourras définir pour la query BrowseGeoZone. On renseigne bien à chaque fois le format de la réponse et il faudra aussi si besoin donner le format de la requète en utilisant des schémas open api. 
+Voici un exemple de requête que tu pourras définir pour la query BrowseGeoZone. On renseigne bien à chaque fois le format de la réponse et il faudra aussi si besoin donner le format de la requête en utilisant des schémas open api. 
 
 ```yaml
 paths:
@@ -450,6 +447,7 @@ paths:
       tags:
         - asset-manager > geozones
       summary: browse
+      operationId: browseGeoZones
       description: browse
       responses:
         '200':
