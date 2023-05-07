@@ -340,18 +340,15 @@ func (h searchAssetsHandler) Handle(ctx context.Context, query SearchAssets) ([]
 
 ***
 
-Nos bounded context suivent aussi tous le concept d'architecture hexagonale. 
-Nous avons donc des adapters correspondants à des repositories utilisant une technologie spécifique.
+Nos bounded context suivent aussi tous le concept d'architecture hexagonale. Nous avons donc des adapters correspondants à des repositories utilisant une technologie spécifique.
 
 Comme vu précédemment nous suivons l'interface définie d'un repository dédié à un model. Celui-ci va donc contenir la logique métier pour lire ou écrire dans la base de données Postgres en fonction de nos règles.
 
-Voici par exemple un fichier de repository `internal/asset-manager/adapters/geozone_pgsql_repository.go` permettant d’implémenter le repository de la *geozone* définit dans `internal/asset-manager/domain/geozone/repository.go`.
+Voici par exemple un fichier de repository internal/asset-manager/adapters/geozone_pgsql_repository.go permettant d’implémenter le repository de la geozone définit dans internal/asset-manager/domain/geozone/repository.go.
 
- Voici les explications de l'exemple qui va suivre : 
+ Voici des explications de la logique métier dans l'exemple qui va suivre : 
 
-La méthode `BrowseGeoZone` permet de chercher une zone géographique en base avec comme critère son nom.
-Cette méthodes retourne des sous zones géographiques contenue dans celle ci.  
-La méthode AddChildToGeoZone permet d’ajouter des sous zones géographiques à une zone.
+La méthode BrowseGeoZone permet de chercher une zone géographique en base avec comme critère son nom. Cette méthodes retourne des sous zones géographiques contenue dans celle ci.   La méthode AddChildToGeoZone permet d’ajouter des sous zones géographiques à une zone.
 
 ```go
 package adapters
