@@ -495,31 +495,50 @@ paths:
 ***
 
 
-Une fois cela fait nous allons générer le code avec un outil externe dont tu n’as pas à réfléchir sur le fonctionnement.
- Le code généré que l'on te ramèneras définira un “type ServerInterface interface” (voir l'exemple). Elle regroupe toutes les requêtes que l’on a définie dans notre openapi.yaml et que l’on va devoir connecter à nos query et commandes.   
+Une fois cela fait nous allons générer le code avec un outil externe.
+ Le code généré que l'on te ramèneras définira notamment un “type ServerInterface interface” (voir l'exemple). 
+Elle regroupe toutes les requêtes que l’on a définie dans notre openapi.yaml et que l’on va devoir connecter à nos query et commandes dans une méthode go.   
 
 ```go
 type ServerInterface interface {
-    // FindAsset
-    // (GET /asset-manager/asset)
-    GetAssetManagerAsset(w http.ResponseWriter, r *http.Request, params GetAssetManagerAssetParams)
-    // CreateOrUpdate
-    // (POST /asset-manager/asset/create-or-update)
-    PostAssetManagerAssetCreateOrUpdate(w http.ResponseWriter, r *http.Request)
-    // IdentifySelled
-    // (POST /asset-manager/asset/identify-selled)
-    PostAssetManagerAssetIdentifySelled(w http.ResponseWriter, r *http.Request)
-    // MakeRecover
-    // (POST /asset-manager/asset/recover)
-    PostAssetManagerAssetRecover(w http.ResponseWriter, r *http.Request)
-    // MakeScrapping
-    // (POST /asset-manager/asset/recover/scrapping)
-    PostAssetManagerAssetRecoverScrapping(w http.ResponseWriter, r *http.Request, params PostAssetManagerAssetRecoverScrappingParams)
-    // browse
-    // (GET /asset-manager/geozones/browse)
-    GetAssetManagerGeozonesBrowse(w http.ResponseWriter, r *http.Request)
+	// create
+	// (POST /asset-manager/geozones)
+	CreateGeoZones(w http.ResponseWriter, r *http.Request)
+	// browse
+	// (GET /asset-manager/geozones/browse)
+	BrowseGeoZones(w http.ResponseWriter, r *http.Request, params BrowseGeoZonesParams)
 }
+```
 
+La méthode que tu auras à coder intègre le traitement des paramètre de la requète, elle ajoute une couche d'authentification et de gestion du rôle utilisateur et enfin appelle la commande ou query. On note la gestion des erreurs pour afficher une réponse cohérente en retour d'api
+Voici l'exemple en question adapté pour la méthode `BrowseGeoZones` de `ServerInterface` :
+
+```go
+func (h HttpServer) BrowseGeoZones(w http.ResponseWriter, r *http.Request, params BrowseGeoZonesParams) {
+	user, err := auth.UserFromCtx(r.Context())
+	if err != nil {
+		httperr.RespondWithSlugError(err, w, r)
+		return
+	}
+
+	if user.Role != "user" {
+		httperr.Unauthorised("invalid-role", nil, w, r)
+		return
+	}
+
+	geoZones, err := h.app.Queries.BrowseGeoZones.Handle(r.Context(), query.BrowsedGeoZone{
+		Name: *params.Name,
+	})
+
+	if err != nil {
+		httperr.RespondWithSlugError(err, w, r)
+		return
+	}
+
+	json, _ := json.Marshal(geoZones)
+
+	render.Respond(w, r, json)
+}
 ```
 
   Lorsque l’on te demanderas de codé un use case, tu devras bien attendre que l’on te donne cette interface avant de coder les implémentations des requêtes.  
