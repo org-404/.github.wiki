@@ -64,9 +64,30 @@ func (h GeoZone) String() string {
 ```
 
 
+Voici un exemple de fichier d’interface de repository situé dans le fichier : internal/asset-manager/domain/geozone/repository.go. 
+Ce repository servira dans l’architecture hexagonale lorsque nous l’implémenterons par exemple pour la base de données PostgresSQL avec gorm. 
+
+```go
+  package geozone
+
+import (
+    "context"
+)
+
+type Repository interface {
+    AddChildToGeoZone(
+        ctx context.Context, 
+        geoZone *GeoZone,
+        updateFn func(h *GeoZone) (*GeoZone, error),
+    ) error
+    // Show nested values of a geozone
+    BrowseGeoZone(ctx context.Context, zoneName string) ([]*GeoZone, error)
+}
+```
+
 ***
 
-According to this factory design pattern dedicated to an asset rich model :
+Aussi, on utilisera parfois des factory pour rendre ce modèle riche. Elles ajoutent une couche de validation et des aides pour créer facilement des modèles.
 
 ```go
 
@@ -126,6 +147,10 @@ func (f Factory) NewAsset(asset *Asset) (*Asset, error) {
 
 ```
 
+****
+
+### Autre manière de créer un modèle (façon rapide)
+
 Can you analyse this boilerplate code and do the same for this go struct : 
 
 ```go
@@ -137,30 +162,6 @@ type Search struct {
 	Filters   []string        `json:"filters"`
 	CreatedAt time.Time       `json:"created_at"`
 	UpdatedAt time.Time       `json:"updated_at"`
-}
-```
-
-***
-
-
-Voici un exemple de fichier d’interface de repository situé dans le fichier : internal/asset-manager/domain/geozone/repository.go. 
-Ce repository servira dans l’architecture hexagonale lorsque nous l’implémenterons par exemple pour la base de données PostgresSQL avec gorm. 
-
-```go
-  package geozone
-
-import (
-    "context"
-)
-
-type Repository interface {
-    AddChildToGeoZone(
-        ctx context.Context, 
-        geoZone *GeoZone,
-        updateFn func(h *GeoZone) (*GeoZone, error),
-    ) error
-    // Show nested values of a geozone
-    BrowseGeoZone(ctx context.Context, zoneName string) ([]*GeoZone, error)
 }
 ```
 
