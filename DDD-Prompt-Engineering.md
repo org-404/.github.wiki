@@ -168,10 +168,9 @@ type Search struct {
 ***
 
 
-Les micro services correspondent chacun à un bounded context. 
-Ils sont structurés de la même façon en utilisant plusieurs concepts d’architecture notamment celui de CQRS que nous allons analyser plus en détail pour notre utilisation.
+Chacun des micro service utilise le concept d'architecture CQRS que nous allons analyser plus en détail pour notre utilisation.
 
-  Dans ces micro services on retrouve donc un fichier `application.go` comme l'example qui suit, il permet de définir les commandes et les query et de les associer à un handler (QueryHandler, CommandHandler).      
+On y retrouve un fichier `application.go` comme dans l'example qui suit, il permet de définir les commandes et les query et de les associer à un handler (QueryHandler, CommandHandler).      
 
 ```go
 db, err := adapters.NewPgSqlConnection()
@@ -213,10 +212,11 @@ db, err := adapters.NewPgSqlConnection()
 ***
 
 
-Pour détailler un command handler, on lui associe une `struct` `makeScrappingHandler` struct {}, cette struct contient le repository permettant de faire les opérations en base et une autre commande dont on est dépendant pour le fonctionnement.  
-Ensuite la méthode `Handle` permet d’intégrer notre logique métier en faisant les opération en base (h.geozoneRepo.BrowseGeoZone par exemple) ou en appelant des services externes comme ici avec losbtrio (lobstriofacade.CreateTask(os.Getenv("LOBSTRIO_CLUSTER_ID”).
+Pour détailler un command handler, on lui associe une `struct` `makeScrappingHandler` struct {}, cette struct contient un repository lié au modèle et peut aussi contenir un client http si il s'agit d'accéder au modèle d'un autre micro service ou de la données d'un service externe.  
+Pour l'exemple, dans la méthode `Handle` qui intègre notre logique métier. 
+On a l'appel à une méthode du repository (h.geozoneRepo.BrowseGeoZone) et un appel au service externe losbtrio (lobstriofacade.CreateTask(os.Getenv("LOBSTRIO_CLUSTER_ID”).
 
- Voici donc l'exemple mentionné de command handler : 
+ Voici donc le boilerplate entier du command handler : 
 
 ```go
 package command
