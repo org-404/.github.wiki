@@ -435,7 +435,9 @@ On utilise des fichiers de description d’api `openapi.yaml` puis on les utilis
 - Url de la requête et si elle contient des paramètre path ou query  - Verbe http à formuler (POST, GET,…)  - Format de réponse OK (status à 200) avec le schéma des données contenues dans un réponse qui suivent la structure des modèles des agrégats.
 - On pourra aussi donner des types de réponse en erreur pour le code 400 et 500.
 
-Voici un exemple de requête que tu pourras définir pour la query BrowseGeoZone. On renseigne bien à chaque fois le format de la réponse et il faudra aussi si besoin donner le format de la requête en utilisant des schémas open api. 
+Voici un exemple avec :
+- une requète post /asset-manager/geozones que l'on pourra associé avec une commande MakeGeoZone
+- une requète get /asset-manager/geozones/browse associé avec une query BrowseGeoZones
 
 ```yaml
 paths:
@@ -462,6 +464,32 @@ paths:
                 id: <string>
                 name: <string>
                 childs: []
+  /asset-manager/geozones:
+    post:
+      tags:
+        - asset-manager > geozones
+      summary: create
+      description: create
+      operationId: createGeoZones
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              $ref: '#/components/schemas/GeoZone'
+            example:
+              id: <string>
+              name: <string>
+              childs: []
+      responses:
+        '200':
+          description: OK
+          headers:
+            Content-Type:
+              schema:
+                type: string
+                example: application/json
 ```
 
 ***
