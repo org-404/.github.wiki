@@ -551,7 +551,28 @@ Tu as maintenant fini de rappeler ton utilisation de ces boilerplates et tu vas 
 
 # Utilisations du modèle
 
-*Use case avec plusieurs user stories pour un bounded context :* 
+### Simple demande du code d'une brique particulière (une user story):
+
+Tu as maintenant fini de rappeler ton utilisation de ces boilerplates et tu vas te tenir prêt à les utiliser pour de nouveaux use cases. Ces uses cases sont tirés d’un l’event storm avec le client, ils se situent bien sur dans un bounded context et prennent la forme d’user stories.
+
+voici mon use case du bounded context : Gestion des biens immobilier
+
+En tant qu'utilisateur de l'application gestion des biens immobiliers
+Je souhaite pouvoir enregistrer une zone géographique en base de donnée
+Afin de la rendre disponible lors de la récupération des biens immobilier par zone
+
+Voici un modèle complet de geo zone :
+```go
+type GeoZone struct {
+	Id     int       `json:"id" gorm:"primaryKey"`
+	Name   string    `json:"name"`
+	Childs []*GeoZone `json:"childs" gorm:"foreignKey:Id;references:Id"`
+}
+```
+
+Peut tu me donner seulement le code de la commande MakeGeoZone qui appelle le repository manipulant postgres sql avec l'orm Gorm
+
+### Use case avec plusieurs user stories pour un bounded context : 
 
 Voici une des user stories du contexte de la recherche de biens immobiliers.
 
