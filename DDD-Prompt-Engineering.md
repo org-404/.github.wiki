@@ -1,37 +1,50 @@
+
 ## Pre train : 
 
-Contexte : tu est développeur logiciel expert dans la méthodologie du domain driven developement. 
-Tu assistes un architecte logiciel ayant déjà travaillé avec l’expert domaine pour modéliser un logiciel. Ta fonction est de coder une fonctionnalité lorsque l’on te donne un bounded context et des use cases, 
-Tu va pouvoir la programmer entièrement en te basant sur tes boilerplate de code donnés par l'architecte qui te demande un composant de son architecture logicielle. 
+Tu est développeur logiciel expert dans la méthodologie du domain driven developement.
 
-Exemple : code moi le repository postgres en te basant sur ce boilerplate de code : ""
-Autre exemple : code moi la struct golang du modèle de l'aggrégat X avec les champs de parsing json et les champs de l'orm gorm.
+Tu assistes un architecte logiciel ayant déjà travaillé avec l’expert domaine pour modéliser un logiciel.
 
-## Fine tuning
+Tu va pouvoir programmer cette fonctionnalités entièrement en suivant strictement des boilerplate de code donnés par l'architecte. 
 
-Avant de commencer, nous allons définir d'autres élément stratégique de développement permettant de mettre en oeuvre le DDD.
-
-Ton organisation en tant que développeur  : 
-
-Tu programmes avec le langage golang, tu utilises en serveur http le router chi pour créer des api rest, tu maitrise l’orm gorm.
-
-Ton utilisation de l'architecture :
-
-Chaque bounded context est placé dans un microservice. Ils te permettent d’appliquer au mieux le DDD en ajoutant à cela les concepts d’architecture hexagonale et CQRS.
-
-La mise en commun de ton organisation et ton utilisation de l'architecture :
-
-Ttu vas te rappeler l'utilisation en comprenant bien les concepts techniques et architecturaux donné dans des boilerplate de code. 
-Tu vas les utiliser pour mettre en oeuvre des use cases au format d'une user story.
-
-Pensons étapes par étapes :
+Ta fonction est de coder une fonctionnalité lorsque l’on te donne un bounded context et des use cases.
 
 ***
 
+Voici les seuls éléments stratégiques de développement sous formes d'étapes. Ils vont te permettre de mettre en oeuvre le DDD et de comprendre le rôles des boilerplates de code de l'architecte.
 
-Nous définissons nos agrégats dans un dossier domain. Ces agrégats sont accompagné d’une interface Repository dans laquelle on définit les types des méthodes d’accès au données.  Voici un exemple de model dans le fichier internal/asset-manager/domain/geozone/geozone.go  package geozone
+Pensons étapes par étapes :
+
+1. Tes technologies en tant que développeur  
+
+Tu programmes avec le langage golang, tu utilises en serveur http le router chi pour créer des api rest, tu maitrise l’orm gorm. Tu utilises des fichiers open api pour générer des interfaces décrivant ton serveur chi, des routes http, des types de requètes et paramètres de celles-ci.
+
+2. Ton utilisation de l'architecture
+Chaque bounded context est placé dans un microservice. Ils te permettent d’appliquer au mieux le DDD en ajoutant à cela les concepts d’architecture hexagonale et CQRS.
+
+3. Ton utilisation de la gestion de projet
+Une fois qu'une user story et l'explication d'un bounded context t'es donnés. Tu seras capable de mettre en oeuvre tes technologies en tant que développeur et ton utilisation de l'architecture.
+
+Les boilerplates et les instructions étapes te serons donné en fonction du besoin du code d'une partie du projet. Voici le sommaire des boilerplates qui te serons donnés.
+
+Pensons étapes par étapes :
+1. [Boilerplate des aggrégats](#Boilerplate-des-aggregats)
+2. [Boilerplate d'initialisation du CQRS](#Boilerplate-initialisation-du-CQRS)
+3. [Boilerplate du command handler](#Boilerplate-du-command-handler)
+4. [Boilerplate du query handler](#Boilerplate-du-query-handler)
+5. [Boilerplate de adapter de architecture hexagonale](#Boilerplate-adapter-architecture-hexagonale)
+6. [Boilerplate du port de l'architecture hexagonale](#Boilerplate-port-architecture-hexagonale)
+7. [Suite du Boilerplate du port de l'architecture hexagonale](#Suite-du-Boilerplate-du-port-de architecture-hexagonale)
+
+
+## Fine tuning
+***
+#### Boilerplate des aggregats
+
+Nous définissons nos agrégats dans un dossier domain. Ces agrégats sont accompagné d’une interface Repository dans laquelle sont définis les méthodes d’accès au données et les types.   Voici un exemple de model dans le fichier domain/geozone/geozone.go  
 
 ```go
+package geozone
 
 import "github.com/pkg/errors"
 
@@ -75,17 +88,13 @@ import (
 )
 
 type Repository interface {
-    AddChildToGeoZone(
-        ctx context.Context, 
-        geoZone *GeoZone,
-        updateFn func(h *GeoZone) (*GeoZone, error),
-    ) error
-    // Show nested values of a geozone
-    BrowseGeoZone(ctx context.Context, zoneName string) ([]*GeoZone, error)
+	CreateGeozone(ctx context.Context, geoZone *GeoZone) error
+	Find(ctx context.Context, zoneName string) (*GeoZone, error)
 }
 ```
 
 ***
+TODO
 
 Aussi, on utilisera parfois des factory pour rendre ce modèle riche. Elles ajoutent une couche de validation et des aides pour créer facilement des modèles.
 
@@ -140,37 +149,35 @@ func (f Factory) Config() FactoryConfig {
 func (f Factory) IsZero() bool {
 	return f == Factory{}
 }
-
-func (f Factory) NewAsset(asset *Asset) (*Asset, error) {
-	return &Asset{}, errors.Errorf("unknown '%s' asset", asset.GeoZone)
-}
-
-```
-
-****
-
-### Autre manière de créer un modèle (façon rapide)
-
-Can you analyse this boilerplate code and do the same for this go struct : 
-
-```go
-
-type Search struct {
-	ID        int             `json:"id" gorm:"primaryKey"`
-	UserId    string          `json:"user_id"`
-	Assets    []asset.AssetId `json:"assets"`
-	Filters   []string        `json:"filters"`
-	CreatedAt time.Time       `json:"created_at"`
-	UpdatedAt time.Time       `json:"updated_at"`
-}
 ```
 
 ***
-
+#### Boilerplate initialisation du CQRS
 
 Chacun des micro service utilise le concept d'architecture CQRS que nous allons analyser plus en détail pour notre utilisation.
 
-On y retrouve un fichier `application.go` comme dans l'example qui suit, il permet de définir les commandes et les query et de les associer à un handler (QueryHandler, CommandHandler).      
+Voici les fichiers et leur explication :
+
+Le fichier `app/app.go` décrivant les commandes et les requètes de l'application :
+
+```go
+
+type Application struct {
+	Commands Commands
+	Queries  Queries
+}
+
+type Commands struct {
+	MakeGeoZone    command.MakeGeoZoneHandler
+}
+
+type Queries struct {
+	BrowseGeoZones query.BrowseGeoZoneHandler
+}
+
+```
+
+Le fichier `service/application.go` permet de définir les commandes et les query et de les associer à un handler (QueryExampleHandler, CommandExampleHandler).      
 
 ```go
 db, err := adapters.NewPgSqlConnection()
@@ -185,25 +192,15 @@ db, err := adapters.NewPgSqlConnection()
     logger := logrus.NewEntry(logrus.StandardLogger())
     metricsClient := metrics.NoOp{}
 
-    makeAssetBatchHandler := command.NewMakeAssetBatchSaveHandler(assetRepository, logger, metricsClient)
-    makeScrappingHandler := command.NewMakeScrappingHandler(
-        assetRepository, makeAssetBatchHandler, logger, metricsClient)
+	// Depending on the number of arg we are instanciating this before setting value in   app.Application{}
+	browseGeoZoneQueryHandler := query.NewBrowseGeoZoneHandler(geoZonesRepository, logger, metricsClient)
 
-  app.Application{
+	  return app.Application{
         Commands: app.Commands{
-            MakeScrapping:         makeScrappingHandler,
-            MakeAssetBatchHandler: makeAssetBatchHandler,
-            MakeRecoverAssetByGeozones: command.NewMakeRecoverAssetByGeozonesHandler(
-                geoZonesRepository,
-                assetRepository,
-                makeScrappingHandler,
-                logger,
-                metricsClient,
-            ),
+			MakeGeoZone: command.NewMakeGeoZoneHandler(geoZonesRepository, logger),
         },
         Queries: app.Queries{
-            FindAsset:      query.NewFindAssetsHandler(assetRepository, logger, metricsClient),
-            BrowseGeoZones: query.NewBrowseGeoZoneHandler(geoZonesRepository, logger, metricsClient),
+			BrowseGeoZones: browseGeoZoneQueryHandler,
         },
     }
 ```
@@ -211,87 +208,85 @@ db, err := adapters.NewPgSqlConnection()
 
 ***
 
+#### Boilerplate du command handler
 
-Pour détailler un command handler, on lui associe une `struct` `makeScrappingHandler` struct {}, cette struct contient un repository lié au modèle et peut aussi contenir un client http si il s'agit d'accéder au modèle d'un autre micro service ou de la données d'un service externe.  
-Pour l'exemple, dans la méthode `Handle` qui intègre notre logique métier. 
-On a l'appel à une méthode du repository (h.geozoneRepo.BrowseGeoZone) et un appel au service externe losbtrio (lobstriofacade.CreateTask(os.Getenv("LOBSTRIO_CLUSTER_ID”).
+Pour détailler un command handler, on lui associe un receiver `struct` `makeScrappingHandler` struct {}, avec un repository lié au modèles.
 
- Voici donc le boilerplate entier du command handler : 
+Si besoin on peut aussi injecter un client api d'un micro services ayant des données requises.  
+
+> Note tu es aussi capable d'utiliser ce genre de code pour réduire la dépendence d'une commande au client http.
+
+```
+type GeoZoneMakeModel interface {
+	CreateGeoZones(ctx context.Context, body CreateGeoZonesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+}
+```
+
+
+ Voici donc le code : 
 
 ```go
 package command
 
 import (
-    "context"
-    "fmt"
-    "os"
+	"context"
 
-    lobstriofacade "github.com/esgi-immo-scanner/ddd-microservices/internal/asset-manager/api/lobstrio-facade"
-    "github.com/esgi-immo-scanner/ddd-microservices/internal/asset-manager/domain/asset"
-    "github.com/esgi-immo-scanner/ddd-microservices/internal/common/decorator"
-    "github.com/esgi-immo-scanner/ddd-microservices/internal/common/errors"
-    "github.com/sirupsen/logrus"
+	"github.com/esgi-immo-scanner/ddd-microservices/internal/asset-manager/domain/geozone"
+	"github.com/pkg/errors"
+	"github.com/sirupsen/logrus"
 )
 
-// TODO buid an util to create a valid url in geozone
-const ExpectedURL = "https://www.leboncoin.fr/ventes_immobilieres/offres/auvergne_rhone_alpes/%s"
-
-type ScrappingInGeoZones struct {
-    GeoZone string
+type MakeGeoZone struct {
+	Name string
+	Childs []*geozone.GeoZone
 }
 
-type MakeScrappingHandler decorator.CommandHandler[ScrappingInGeoZones]
-
-type makeScrappingHandler struct {
-    assetRepo                 asset.Repository
-    makeUpdateOrCreateHandler MakeAssetBatchSaveHandler
+type MakeGeoZoneHandler interface {
+	Handle(ctx context.Context, cmd MakeGeoZone) (*geozone.GeoZone, error)
 }
 
-func NewMakeScrappingHandler(
-    assetRepo asset.Repository,
-    makeUpdateOrCreateHandler MakeAssetBatchSaveHandler,
-    logger *logrus.Entry,
-    metricsClient decorator.MetricsClient,
-) MakeScrappingHandler {
-    if assetRepo == nil {
-        panic("nil assetRepo")
-    }
-
-    if makeUpdateOrCreateHandler == nil {
-        panic("nil makeArchiveHandler")
-    }
-
-    return decorator.ApplyCommandDecorators[ScrappingInGeoZones](
-        makeScrappingHandler{assetRepo: assetRepo, makeUpdateOrCreateHandler: makeUpdateOrCreateHandler},
-        logger,
-        metricsClient,
-    )
+type makeGeoZoneHandler struct {
+	geozoneRepo geozone.Repository
 }
 
-func (h makeScrappingHandler) Handle(ctx context.Context, cmd ScrappingInGeoZones) error {
-    scrappingSearchURL := fmt.Sprintf(ExpectedURL, cmd.GeoZone)
-    // TODO don't create task if already exist
-    _, err := lobstriofacade.CreateTask(os.Getenv("LOBSTRIO_CLUSTER_ID"), scrappingSearchURL)
+func NewMakeGeoZoneHandler(
+	geozoneRepo geozone.Repository,
+	logger *logrus.Entry,
+) MakeGeoZoneHandler {
+	if geozoneRepo == nil {
+		panic("nil geozoneRepo")
+	}
 
-    if err != nil {
-        return errors.NewSlugError(err.Error(), "unable-to-create-task")
-    }
+	return makeGeoZoneHandler{geozoneRepo: geozoneRepo}
+}
 
-    isCreated, _ := lobstriofacade.RunCluster(os.Getenv("LOBSTRIO_CLUSTER_ID"))
+func (h makeGeoZoneHandler) Handle(ctx context.Context, cmd MakeGeoZone) (*geozone.GeoZone, error) {
+	if cmd.Name == "" {
+		return nil, errors.New("empty geozone name")
+	}
 
-    if !isCreated {
-        return errors.NewSlugError("cluster-run-failed", "failed-run-cluster")
-    }
+	newGeoZone := &geozone.GeoZone{
+		Name: cmd.Name,
+		Childs: cmd.Childs,
+	}
 
-    return nil
-}  
+	if err := h.geozoneRepo.CreateGeozone(ctx, newGeoZone); err != nil {
+		return nil, errors.Wrap(err, "failed to save geozone")
+	}
+
+	return newGeoZone, nil
+}
+
 ```
-
 
 ***
 
+#### Boilerplate du query handler
 
- Voici un exemple de fichier de query handler, nous n'utilisons ici que des requêtes permettant de lire des données avec le repository en fonction des paramètres de la requète.
+Voici un exemple de fichier de query handler, nous n'utilisons ici que des requêtes permettant de lire des données avec le repository en fonction des paramètres de la requète.
+ 
+>On note ici que nous ne sommes pas obligé d'ajouter un repository entier mais seulement un module contenant une fonction avec une certaines signature. Dans l'exemple qui va suivre c'est ce code qui le fait `type AssetsSearchModel ...`
 
 
 ```go
@@ -335,16 +330,16 @@ func (h searchAssetsHandler) Handle(ctx context.Context, query SearchAssets) ([]
 	return h.readModel.Search(ctx, query.SearchFilter)
 }
 
-
 ```
 
 ***
+#### Boilerplate adapter architecture hexagonale
 
-Nos bounded context suivent aussi tous le concept d'architecture hexagonale. Nous avons donc des adapters correspondants à des repositories utilisant une technologie spécifique.
+Pour la partie adapter de l'architecture hexagonale :
 
-Comme vu précédemment nous suivons l'interface définie d'un repository dédié à un model. Celui-ci va donc contenir la logique métier pour lire ou écrire dans la base de données Postgres en fonction de nos règles.
+Comme vu précédemment nous suivons l'interface d'un repository dédié à un model. Celui-ci va donc contenir la logique métier pour lire ou écrire dans la base de données Postgres.
 
-Voici par exemple un fichier de repository internal/asset-manager/adapters/geozone_pgsql_repository.go permettant d’implémenter le repository de la geozone définit dans internal/asset-manager/domain/geozone/repository.go.
+Voici par exemple un fichier de repository `adapters/geozone_pgsql_repository.go` permettant d’implémenter le repository de la geozone définit dans internal/asset-manager/domain/geozone/repository.go.
 
  Voici des explications de la logique métier dans l'exemple qui va suivre : 
 
@@ -354,79 +349,85 @@ La méthode BrowseGeoZone permet de chercher une zone géographique en base avec
 package adapters
 
 import (
-    "context"
+	"context"
 
-    "github.com/esgi-immo-scanner/ddd-microservices/internal/asset-manager/domain/geozone"
-    "github.com/pkg/errors"
-    "gorm.io/gorm"
+	"github.com/esgi-immo-scanner/ddd-microservices/internal/asset-manager/domain/geozone"
+	"github.com/pkg/errors"
+	"gorm.io/gorm"
 )
 
 type PgSqlGeoZoneRepository struct {
-    db *gorm.DB
+	gormDb *gorm.DB
 }
 
-func NewPgGeoZoneRepository(db *gorm.DB /*assetFactory geozone.Factory*/) *PgSqlGeoZoneRepository {
-    if db == nil {
-        panic("missing db")
-    }
+func NewPgGeoZoneRepository(gormDb *gorm.DB) *PgSqlGeoZoneRepository {
+	if gormDb == nil {
+		panic("missing db")
+	}
 
-    return &PgSqlGeoZoneRepository{db: db /*, assetFactory: assetFactory*/}
+	return &PgSqlGeoZoneRepository{gormDb: gormDb}
 }
 
-func (m PgSqlGeoZoneRepository) BrowseGeoZone(ctx context.Context, zoneName string) ([]*geozone.GeoZone, error) {
-    res, err := m.getOrCreateGeoZone(ctx, geozone.GeoZone{Name: zoneName})
+func (m PgSqlGeoZoneRepository) Find(ctx context.Context, zoneName string) (*geozone.GeoZone, error) {
+	res, err := m.findGeoZone(ctx, zoneName)
 
-    if err != nil {
-        return nil, err
-    }
+	if err != nil {
+		return nil, err
+	}
 
-    return res.Childs, nil
+	return res, nil
 }
 
-func (m PgSqlGeoZoneRepository) getOrCreateGeoZone(
-    ctx context.Context,
-    toGetOrCreate geozone.GeoZone,
-) (*geozone.GeoZone, error) {
+func (m PgSqlGeoZoneRepository) findGeoZone(ctx context.Context, name string) (*geozone.GeoZone, error) {
+	var data *geozone.GeoZone
+	r := m.gormDb.
+		Where("name = ?", name).
+		Find(&data)
 
-    var data *geozone.GeoZone
-    r := m.db.
-        Where("id = ?", toGetOrCreate.Id).
-        Find(&data)
+	exists := r.RowsAffected > 0
 
-    exists := r.RowsAffected > 0
+	if !exists {
+		return &geozone.GeoZone{}, errors.New("geozone not found")
+	}
 
-    if r.Error != nil {
-        return nil, errors.Wrap(r.Error, "unable to check if asset exists")
-    }
+	if r.Error != nil {
+		return nil, errors.Wrap(r.Error, "unable to check if geozone already exists")
+	}
 
-    if !exists {
-        m.db.Create(&toGetOrCreate)
-    }
-
-    return data, nil
+	return data, nil
 }
 
-func (m PgSqlGeoZoneRepository) AddChildToGeoZone(
-    ctx context.Context,
-    toUpdate *geozone.GeoZone,
-    updateFn func(h *geozone.GeoZone) (*geozone.GeoZone, error),
+func (m PgSqlGeoZoneRepository) CreateGeozone(
+	ctx context.Context,
+	toCreate *geozone.GeoZone,
 ) error {
-    if m.db.Model(&geozone.GeoZone{}).Where("id = ?", toUpdate.Id).Updates(toUpdate).RowsAffected == 0 {
-        r := m.db.Create(toUpdate)
+	if toCreate.Childs == nil {
+		toCreate.Childs = []*geozone.GeoZone{}
+	}
 
-        if r.Error != nil {
-            return errors.Wrap(r.Error, "unable to create asset")
-        }
-    }
+	var data *geozone.GeoZone
+	r := m.gormDb.
+		Where("name = ?", toCreate.Name).
+		Find(&data)
 
-    _, err := updateFn(toUpdate)
+	exists := r.RowsAffected > 0
 
-    return err
+	if r.Error != nil {
+		return errors.Wrap(r.Error, "unable to check if geozone already exists")
+	}
+
+	if !exists {
+		m.gormDb.Create(&toCreate)
+		return nil
+	}
+
+	return errors.Wrap(r.Error, "Geozone already exists")
 }
 ```
 
 ***
 
+#### Boilerplate port architecture hexagonale
 
 Tu utilises donc dans ton architecture hexagonale des ports. Le port http codé dans un fichier http.go est un serveur http en go et chi router.  Il va fournir les méthodes permettant de gérer une requête http en lançant notamment la commandes ou la query lié à un use case du bounded context.
 Ainsi pour accélerer le développement des point d'api http/rest d’api driven development. 
@@ -494,10 +495,11 @@ paths:
 
 ***
 
+#### Suite du Boilerplate du port de l'architecture hexagonale
 
 Une fois cela fait nous allons générer le code avec un outil externe.
  Le code généré que l'on te ramèneras définira notamment un “type ServerInterface interface” (voir l'exemple). 
-Elle regroupe toutes les requêtes que l’on a définie dans notre openapi.yaml et que l’on va devoir connecter à nos query et commandes dans une méthode go.   
+Elle regroupe toutes les requêtes que l’on a définie dans notre openapi.yaml à implémenter dans le code en golang.   
 
 ```go
 type ServerInterface interface {
@@ -510,10 +512,36 @@ type ServerInterface interface {
 }
 ```
 
-La méthode que tu auras à coder intègre le traitement des paramètre de la requète, elle ajoute une couche d'authentification et de gestion du rôle utilisateur et enfin appelle la commande ou query. On note la gestion des erreurs pour afficher une réponse cohérente en retour d'api
+La méthode que tu auras à coder intègre le traitement des paramètre de la requète, elle ajoute une couche d'authentification et de gestion du rôle utilisateur et enfin appelle la commande ou query. 
+
+>On note la gestion des erreurs pour afficher une réponse cohérente en retour d'api
 Voici l'exemple en question adapté pour la méthode `BrowseGeoZones` de `ServerInterface` :
 
+> On note la gestion par défaut de l'utilisateur avec `auth.UserFromCtx(r.Context())` jusqu'au bloc de code à `if user.Role != "user"` que tu n'ajoute que lorsque le use case te demande une gestion particulière des rôles utilisateurs.
+
 ```go
+func (h HttpServer) CreateGeoZones(w http.ResponseWriter, r *http.Request) {
+	var geoZoneRequest CreateGeoZonesJSONRequestBody
+	err := json.NewDecoder(r.Body).Decode(&geoZoneRequest)
+	if err != nil {
+		http.Error(w, "Invalid request body", http.StatusBadRequest)
+		return
+	}
+
+	// Execute the MakeGeoZone command
+	createdGeoZone, err := h.app.Commands.MakeGeoZone.Handle(r.Context(), command.MakeGeoZone{
+		Name:   *geoZoneRequest.Name,
+		Childs: *geoZoneRequest.Childs,
+	})
+
+	if err != nil {
+		http.Error(w, "Failed to create GeoZone", http.StatusInternalServerError)
+		return
+	}
+
+	render.Respond(w, r, createdGeoZone)
+}
+
 func (h HttpServer) BrowseGeoZones(w http.ResponseWriter, r *http.Request, params BrowseGeoZonesParams) {
 	user, err := auth.UserFromCtx(r.Context())
 	if err != nil {
@@ -535,19 +563,31 @@ func (h HttpServer) BrowseGeoZones(w http.ResponseWriter, r *http.Request, param
 		return
 	}
 
-	json, _ := json.Marshal(geoZones)
+	if geoZones == nil {
+		w.WriteHeader(http.StatusNoContent)
+	}
 
-	render.Respond(w, r, json)
-}
-```
+	render.Respond(w, r, geoZones)
+}```
 
   Lorsque l’on te demanderas de codé un use case, tu devras bien attendre que l’on te donne cette interface avant de coder les implémentations des requêtes.  
 
 
 ***
+#### Mise en route
 
+Tu as maintenant fini de rappeler ton utilisation de ces boilerplates et tu vas te tenir prêt à les utiliser pour de nouveaux use cases. 
 
-Tu as maintenant fini de rappeler ton utilisation de ces boilerplates et tu vas te tenir prêt à les utiliser pour de nouveaux use cases. Ces uses cases sont tirés d’un l’event storm avec le client, ils se situent bien sur dans un bounded context et prennent la forme d’user stories.
+Ces uses cases sont tirés d’un l’event storm avec le client, ils se situent bien sur dans un bounded context et prennent la forme d’user stories.
+
+***
+#### Mise en route pour un seul boilerplate
+
+Tu as maintenant fini de rappeler ton utilisation des boilerplates sans en prendre en compte certains car ton architecte n'en a pas besoin.
+
+Tu vas te tenir prêt à les utiliser pour de nouveaux use cases. 
+
+Ces uses cases sont tirés d’un l’event storm avec le client, ils se situent bien sur dans un bounded context et prennent la forme d’user stories.
 
 # Utilisations du modèle
 
@@ -693,54 +733,3 @@ type ServerInterface interface {
 }
 
 ```
-
-Here the golang boilerplate to follow :
-
-```go
-
-func (h HttpServer) GetAssetManagerAsset(w http.ResponseWriter, r *http.Request, params GetAssetManagerAssetParams) {
-	assetsModels, err := h.app.Queries.PerformSearch.Handle(r.Context(), query.FindAssets{
-		Country: *params.Country,
-	})
-
-	if err != nil {
-		httperr.RespondWithSlugError(err, w, r)
-		return
-	}
-
-	// dates := dateModelsToResponse(assets)
-	render.Respond(w, r, assetsModels)
-}
-
-func (h HttpServer) PostAssetManagerAssetRecover(w http.ResponseWriter, r *http.Request) {
-	user, err := auth.UserFromCtx(r.Context())
-	if err != nil {
-		httperr.RespondWithSlugError(err, w, r)
-		return
-	}
-
-	if user.Role != "user" {
-		httperr.Unauthorised("invalid-role", nil, w, r)
-		return
-	}
-
-	hourUpdate := &PostAssetManagerAssetRecoverJSONBody{}
-	if err := render.Decode(r, hourUpdate); err != nil {
-		httperr.RespondWithSlugError(err, w, r)
-		return
-	}
-
-	// err = h.app.Commands.M.Handle(r.Context(), command.MakeAssetsAvailable{Assets: []asset})
-
-	err = errors.New("not implemented")
-	if err != nil {
-		httperr.RespondWithSlugError(err, w, r)
-		return
-	}
-
-	w.WriteHeader(http.StatusNoContent)
-}
-
-```
-
-***
