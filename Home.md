@@ -31,10 +31,10 @@ Notre couverture des matières
 - [x] Programmation multiplateforme avec flutter : app mobile
 - [x] Programmation fonctionnelle : golang permet la programmation fonctionnelle mais pas de higher order function sans librairie
 - [x] Data centric : orga SI qui séparare l'équipe des données communes avec les équipe features, ~ modèle as Service pour utilisation interne)
-
-- [ ] Introduction aux traitements distribués
+- [ ] Blockchain et développement (pourquoi pas faire une fonction transformé un bien en token ?)
+- [x] Introduction aux traitements distribués
 - [ ] Apprentissage par renforcement appliqué au jeu
-- [ ] Blockchain et développement
+
 
 ## Ressources associés
 
