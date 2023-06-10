@@ -24,7 +24,7 @@ Notre couverture des matières
 - [x] Ergonomie et IHM logicielle (UX front, doc avec règles respectées)
 - [x] Machine Learning (stats prévision de prix)
 - [x] Management d'équipe (Intelligence collective utilisé)
-- [x] Cryptographie et sécurité logicielle (RSA utilisé et justifié, pq pas une config avancé de tls v1.2)
+- [x] Cryptographie et sécurité logicielle (RSA utilisé et justifié via l'utilisation de Mtls avec l'autorité de certification Step)
 - [x] Droit de l'informatique et de l'Internet (Doc compliance RGPD)
 - [x] Green IT et Informatique Responsable (Doc compliance Green)
 - [x] Programmation Parallèle : utilisation de goroutines et channel en go
