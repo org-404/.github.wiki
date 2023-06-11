@@ -22,7 +22,7 @@ Notre couverture des matières
 - [x] Clean architecture (Core model <-- Business logic <-- presenter <-- devices), En utilisant getx sur flutter on la valide facilement (dhiwise).
 - [x] DDD (Event storm, archi, orga du code)
 - [x] Ergonomie et IHM logicielle (UX front, doc avec règles respectées)
-- [x] Machine Learning (stats prévision de prix)
+- [ ] Machine Learning (stats prévision de prix, stats inférentielles, medianes, utilisation de pandas)
 - [x] Management d'équipe (Intelligence collective utilisé)
 - [x] Cryptographie et sécurité logicielle (RSA utilisé et justifié via l'utilisation de Mtls avec l'autorité de certification Step)
 - [x] Droit de l'informatique et de l'Internet (Doc compliance RGPD)
